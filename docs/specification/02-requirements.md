@@ -37,4 +37,6 @@ Each core requirement needs an automated check or a recorded experiment. The ide
 | N04 | Timeouts, retries and caching | Retry only explicitly idempotent work within a budget. Cache only declared pure outputs keyed by task version, inputs and parameters. Ignore stale completions. |
 | N05 | Runtime changes | Replan pending tasks on a new workflow, a changed link or a gracefully withdrawn worker. Test actual process loss separately with a recovery-capable backend. |
 
-Later research includes rank-failure recovery, GPU placement, language bindings, external workers and a live dashboard. None is a prerequisite for proving the core.
+Later research includes rank-failure recovery, GPU placement, language bindings, external workers and checkpoint migration. None is a prerequisite for proving the core.
+
+Service mode and the optional operator Console are specified in [S01–S07](07-service.md). These extend the online runtime and remain outside the core benchmark milestone.

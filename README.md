@@ -1,5 +1,7 @@
 # Task Scheduling for Drone Swarms using OpenMP / OpenMPI
 
+See the [framework specification](docs/specification/README.md) for the proposed general-purpose runtime and operator Console. The sections below describe the drone-swarm implementation.
+
 CSE271 Project — Galala University (Prof. Hany Ammar)  
 Authors: Mahros M. El-Qabasy, Sherif M. Haredy, Yousef Nabih
 
