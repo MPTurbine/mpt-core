@@ -14,7 +14,7 @@ A separate specification repository becomes useful when multiple independently r
 | Candidate | Keep here today | Split trigger |
 |---|---|---|
 | SDK | Public headers in mpt-core | A separately packaged language binding has its own compatibility and release cycle |
-| Dashboard | Trace viewer under tools | It becomes an independently deployed service with a stable telemetry API |
+| Dashboard | Trace viewer under tools, then mpt-console at independent deployment | It becomes an independently deployed service with a stable management and telemetry API |
 | Examples | examples directory | An application gains its own users, releases and domain dependencies |
 | Benchmarks | benchmarks directory | A neutral suite compares independent runtimes under separate governance |
 | Documentation site | docs directory | A separate publishing team needs independent access or releases |
@@ -40,3 +40,7 @@ Retain the existing model for repeatable synthetic studies. Introduce real execu
 - Confirm the revised academic scope with the course team and preserve the submitted PDF for history.
 - Decide whether MPI launch time belongs in the primary experiment. Publish both cold-start and steady-state numbers if relevant.
 - Record supported task and codec versions with each release. Require an acceptance test for every new public guarantee.
+
+## ADR 004. Separate service operation from the optional Console
+
+Keep the coordinator, catalog, management contracts, CLI and embedded SDK in mpt-core. Introduce mpt-console when the web client has an independent build and deployment. The first service milestone covers catalog submission, bounded admission, cancellation and snapshot recovery. Follow with triggers, live revisions and the workflow editor. Track [S01–S07](07-service.md) alongside N01–N05. Worker migration and failover remain separate research work.
