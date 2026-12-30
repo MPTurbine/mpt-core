@@ -17,6 +17,8 @@ Each core requirement needs an automated check or a recorded experiment. The ide
 | F11 | Record real execution and simulation separately | Real runs invoke the registered implementation. Model sleeps appear only in simulation. Trace mode and time units on every run. |
 | F12 | Export run and task telemetry | Recover queue, compute, serialization, transfer and planning measurements from a trace keyed by run, task, attempt and worker. |
 
+The [transport conformance checks T01–T08](08-communication.md) refine F05–F12 and Q01–Q04. Core delivery covers local and MPI execution plus a deterministic test adapter. Additional transports remain optional.
+
 ## Quality constraints
 
 | ID | Constraint | Verification |

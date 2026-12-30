@@ -1,6 +1,6 @@
 # MPTurbine
 
-**Framework specification · Draft 0.2 · CSE271**
+**Framework specification · Draft 0.3 · CSE271**
 
 MPTurbine is a C++17 framework for describing computations as typed tasks, connecting their outputs to inputs, and scheduling the resulting graph across CPU threads and MPI processes. Application authors supply the computation. The runtime decides when and where eligible tasks run and delivers their results.
 
@@ -21,6 +21,7 @@ A developer who wants to parallelize a batch of images often ends up writing a q
 | [Scheduling analysis](05-analysis.md) | When is distribution worthwhile and how will we measure it? |
 | [Repository decisions and delivery](06-decisions.md) | What lives where and what do we build first? |
 | [Service mode and operator control](07-service.md) | How do operators submit, revise and observe live work? |
+| [Communication and transport adapters](08-communication.md) | How do workers exchange values and select a route? |
 
 ## Relationship to the original proposal
 

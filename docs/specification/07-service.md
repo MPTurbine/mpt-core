@@ -1,6 +1,6 @@
 # 7. Service mode and operator control
 
-**Proposed extension · Draft 0.2**. A developer defines an operation once. An operator can then launch it on demand, attach a trigger or revise pending work without rebuilding the application. Workers run only compatible, registered code.
+**Proposed extension · Draft 0.3**. A developer defines an operation once. An operator can then launch it on demand, attach a trigger or revise pending work without rebuilding the application. Workers run only compatible, registered code.
 
 ## Who runs the coordinator?
 
@@ -29,7 +29,7 @@ flowchart TD
     H -->|Output bytes| I
 ```
 
-The API submits commands to the coordinator. Only the MPI main thread issues MPI calls. Large values move through the data plane. The Console exchanges metadata, asset references and authorized previews. Application code can use the embedded runtime without an HTTP service.
+The API submits commands to the coordinator. Only the MPI main thread issues MPI calls. Large values move through the data plane. The [transport contract](08-communication.md) defines control, data and telemetry traffic and their saturation policies. The Console exchanges metadata, asset references and authorized previews. Application code can use the embedded runtime without an HTTP service.
 
 ## From a definition to a live submission
 
