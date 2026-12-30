@@ -1,0 +1,60 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux (MPI ${{ matrix.mpi }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mpi: ['OFF', 'ON']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Open MPI
+        if: matrix.mpi == 'ON'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openmpi-bin libopenmpi-dev
+      - name: Configure without MPI discovery
+        if: matrix.mpi == 'OFF'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMPT_ENABLE_MPI=OFF
+      - name: Configure with required MPI
+        if: matrix.mpi == 'ON'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMPT_ENABLE_MPI=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Verify target set without MPI
+        if: matrix.mpi == 'OFF'
+        run: |
+          test -x build/scheduler
+          test -x build/scheduler_bench
+          test -x build/test_scheduler
+          test ! -e build/executor
+      - name: Run MPI simulation fixture
+        if: matrix.mpi == 'ON'
+        run: |
+          test -x build/executor
+          timeout 45s mpirun --oversubscribe -np 9 ./build/executor             --workflow data/wind_farm_inspection.json             --swarm data/swarm_8drones.json --algo heft --threads 2             --time-scale 0.005 | tee mpi-smoke.log
+          grep -Eq 'Reports collected +: 22 / 22' mpi-smoke.log
+        shell: bash
+      - name: Retain failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-mpi-${{ matrix.mpi }}-failure
+          path: |
+            build/CMakeFiles/CMake*.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+            build/Testing/Temporary/
+            mpi-smoke.log
