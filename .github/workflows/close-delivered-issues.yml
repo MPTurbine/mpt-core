@@ -1,0 +1,51 @@
+name: Close delivered issues
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  close-issues:
+    if: ${{ !github.event.created && !github.event.deleted && !github.event.forced }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Close issues from PRs delivered by this push
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+
+          def api(endpoint, *args):
+              return subprocess.check_output(["gh", "api", endpoint, *args], text=True)
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
+              event = json.load(file)
+          repo = os.environ["GITHUB_REPOSITORY"]
+          closing_line = re.compile(r"^\s*(?:fix(?:es|ed)?|clos(?:e[sd]?)|resolv(?:e[sd]?)):?[ \t]+#([1-9][0-9]*)[ \t]*$", re.I | re.M)
+          delivered = set()
+          for commit in event["commits"]:
+              sha = commit["id"]
+              pages = api(f"repos/{repo}/commits/{sha}/pulls?per_page=100", "--paginate", "--slurp")
+              for page in json.loads(pages):
+                  for pr in page:
+                      if pr["merge_commit_sha"] == sha and pr["merged_at"] and pr["base"]["repo"]["full_name"] == repo:
+                          delivered.update(closing_line.findall(pr.get("body") or ""))
+
+          for number in sorted(delivered, key=int):
+              endpoint = f"repos/{repo}/issues/{number}"
+              issue = json.loads(api(endpoint))
+              if issue["state"] == "open" and "pull_request" not in issue:
+                  api(endpoint, "--method", "PATCH", "-f", "state=closed", "-f", "state_reason=completed")
+                  print(f"Closed issue #{number}")
+          PY
