@@ -112,7 +112,9 @@ mpirun -np 9 ./build/executor --tasks 50 --drones 8 --algo heft \
 python3 scripts/run_experiments.py --bench-bin ./build/scheduler_bench --reps 10 --gens 30 --out results.csv
 
 # ThreadSanitizer race-freedom check (B4)
-make tsan
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DUSE_TSAN=ON
+cmake --build build-tsan --parallel
+ctest --test-dir build-tsan --output-on-failure
 
 # Optional hardware counter profiling with perf
 perf stat -e cycles,instructions,cache-misses,branch-misses \
@@ -120,6 +122,36 @@ perf stat -e cycles,instructions,cache-misses,branch-misses \
 ```
 
 ---
+
+## Diagnostic builds
+
+Use separate directories so compiler and instrumentation settings are isolated.
+
+```bash
+cmake -S . -B build-normal -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-normal --parallel
+ctest --test-dir build-normal --output-on-failure
+
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DUSE_ASAN=ON
+cmake --build build-asan --parallel
+ctest --test-dir build-asan --output-on-failure
+
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DUSE_TSAN=ON
+cmake --build build-tsan --parallel
+ctest --test-dir build-tsan --output-on-failure
+```
+
+Warnings apply to project targets. Sanitizers are opt-in and mutually exclusive.
+These options support GNU and Clang on Linux with the corresponding sanitizer
+runtime installed. Other toolchains fail at configure time when requested.
+ThreadSanitizer depends on a compatible kernel address layout and OpenMP runtime.
+OpenMP runtimes without supported synchronization instrumentation can produce
+misleading race diagnostics. Retain failures with compiler, kernel and runtime
+versions, and require a supported configuration before treating a run as
+race-freedom evidence. On Debian Bookworm x86-64 under WSL2 kernel
+6.18.58.1, GCC 12.2.0 with libgomp built the TSan targets, but CTest stopped
+before test execution with `FATAL: ThreadSanitizer: unexpected memory mapping`.
+Normal and ASan Debug CTest each passed 1/1 on that host.
 
 ## Running on Windows
 
@@ -177,5 +209,7 @@ WSL2 runs native Linux OpenMPI (`mpirun`) with the best compatibility for both O
 | **P5** End-to-end makespan (`t_sched + M_exec`) | `src/scheduler_main.cpp`, `src/executor_mpi_main.cpp` |
 | **B1** Schedule validator | `src/validator.cpp` |
 | **B3** Deterministic RNG `(seed, gen, idx)` | `src/scheduler.cpp` (`make_rng_seed`), verified in `tests/test_scheduler.cpp` |
-| **B4** Race-freedom (ThreadSanitizer) | `make tsan` / `cmake -DUSE_TSAN=ON` |
+| **B4** Race-freedom (ThreadSanitizer) | `cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DUSE_TSAN=ON
+cmake --build build-tsan --parallel
+ctest --test-dir build-tsan --output-on-failure` / `cmake -DUSE_TSAN=ON` |
 | **B5** Anytime budget expiry fallback | `src/scheduler.cpp` (HEFT computed first) |
