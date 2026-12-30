@@ -44,3 +44,9 @@ Retain the existing model for repeatable synthetic studies. Introduce real execu
 ## ADR 004. Separate service operation from the optional Console
 
 Keep the coordinator, catalog, management contracts, CLI and embedded SDK in mpt-core. Introduce mpt-console when the web client has an independent build and deployment. The first service milestone covers catalog submission, bounded admission, cancellation and snapshot recovery. Follow with triggers, live revisions and the workflow editor. Track [S01–S07](07-service.md) alongside N01–N05. Worker migration and failover remain separate research work.
+
+## ADR 005. Keep transport independent of task execution
+
+Ship local and MPI adapters in mpt-core. Use a deterministic in-memory adapter in tests. Keep codecs, link-cost estimates and task scheduling independent of the backend. Separate control, payload and telemetry traffic logically while allowing one physical transport. Prefer direct worker transfers when feasible.
+
+Gate new backends on a concrete deployment need and the [transport conformance suite](08-communication.md). A new network medium alone does not justify a new adapter or repository.

@@ -11,6 +11,19 @@ When does spending more time on planning reduce total time to a correct result? 
 | Parallel genetic search | Start with a feasible HEFT incumbent and evaluate candidate plans using OpenMP | Search overhead exceeds execution savings |
 | Dynamic policy, later | Re-evaluate eligible pending work using observed capacity | Migration and unstable estimates create churn |
 
+## Network cost model
+
+The scheduler asks `INetworkCostModel` for a directed route estimate using source, destination, encoded byte count and a profile snapshot. Use consistent time units and effective bytes per second. A first approximation in seconds is
+
+```text
+transfer = encode + startup_latency + encoded_bytes / effective_bandwidth + decode
+finish   = max(worker_available, input_arrival) + compute
+```
+
+For each input, start from its producer finish time and add any link queue delay and transfer cost. Use the latest required arrival. Account for shared-link contention before assuming independent transfers overlap. For a relay sum both hop costs and charge serialization only where it occurs. A shared local handle avoids wire costs. An unreachable path is infeasible. An unknown but reachable path uses an explicit calibration estimate.
+
+Start with static profiles, then support measured snapshots and optional online updates. Record direction, byte range, codec, concurrency and observation count. Exclude encode and decode from bandwidth samples when charging them separately. Compare sender-side durations and receiver-side durations independently. An acknowledgement round trip includes the return path.
+
 ## Worked placement example
 
 Assume an input already resides on A. Its next task takes 12 ms on A or 5 ms on B. B is idle. Moving 8 MB over a 500 MB/s link costs 16 ms plus 1 ms startup. Assume negligible encoding and a small final result.

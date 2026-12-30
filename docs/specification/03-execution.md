@@ -31,7 +31,9 @@ flowchart TD
 | Scheduler | Map validated tasks to eligible workers using cost estimates and constraints |
 | Plan validator | Check precedence, resource reservations and placement before execution |
 | Runtime | Track dependency counts, dispatch ready tasks, settle results and release resources |
-| Executor and transport | Invoke local code or exchange framed messages between processes |
+| Executor | Invoke registered code within the allocated resource budget |
+| [Transport adapter](08-communication.md) | Move framed messages between endpoints and report local completion or failure |
+| [Network cost model](05-analysis.md) | Estimate directed transfer costs for feasible placements |
 | Profiler | Record observations and provide versioned cost estimates for subsequent plans |
 
 Keep the task interface typed. Convert to a common internal invocation interface at registration so the runtime can store heterogeneous tasks. No scheduler branches on a business task name.
@@ -63,7 +65,7 @@ A control completion alone never proves input availability. For each remote edge
 
 ## Transport and ownership
 
-- Use a versioned envelope containing run ID, node ID, attempt, edge or port ID, type and schema version, payload length and message kind. Use bounded MPI tags for message kinds and match identities inside the envelope.
+- Use a versioned envelope containing run ID, node ID, revision, attempt, edge or port ID, type and schema version, payload length and message kind. Use bounded MPI tags for message kinds and match identities inside the envelope.
 - Check length limits before allocation. Use bounded chunks for large values and reserve progress capacity for control messages. Keep send buffers alive until MPI request completion.
 - Same-process consumers share immutable inputs where possible. Release a value after its last consumer, pending transfer and retained result handle release it.
 - In hybrid mode one MPI main thread per rank owns communication under MPI_THREAD_FUNNELED. Check the provided level at startup. Worker threads exchange commands and completions through thread-safe queues. Keep the progress loop active while compute runs.
