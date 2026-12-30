@@ -57,10 +57,19 @@ sudo apt install -y libbenchmark-dev linux-tools-common linux-tools-generic
 
 ### 2. Build Both Programs (CMake)
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DMPT_ENABLE_MPI=ON
 cmake --build build -j$(nproc)
 ```
-*(Optional: add `-DUSE_GBENCH=ON` to build `bench_google`.)*
+The default (`MPT_ENABLE_MPI=OFF`) builds `swarm_core`, `scheduler`,
+`scheduler_bench` and `test_scheduler` without discovering MPI. These scheduler
+targets currently require OpenMP. Set `MPT_ENABLE_MPI=ON` to add `executor`
+and require MPI C++ at configure time. Set `USE_GBENCH=ON` independently to
+add `bench_google` and require Google Benchmark.
+
+Migrate commands from `USE_MPI` to `MPT_ENABLE_MPI`. An existing build tree
+can still use `USE_MPI` alone. If both options are set, their boolean values
+must agree. Use a fresh build directory or pass `-UUSE_MPI` to remove the
+legacy cache entry.
 
 ### 3. Run Unit Tests (B1, B3, B5, Brute-Force Optimum)
 ```bash
@@ -129,7 +138,7 @@ WSL2 runs native Linux OpenMPI (`mpirun`) with the best compatibility for both O
    - Download both `msmpisetup.exe` and `msmpisdk.msi` from Microsoft's official MS-MPI release page and install both.
 2. Open **x64 Native Tools Command Prompt for VS 2022** inside the project folder:
    ```bat
-   cmake -B build -G "Visual Studio 17 2022" -A x64
+   cmake -B build -G "Visual Studio 17 2022" -A x64 -DMPT_ENABLE_MPI=ON
    cmake --build build --config Release
    ```
 3. Run Program 1 (OpenMP Scheduler):
